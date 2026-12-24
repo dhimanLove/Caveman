@@ -10,7 +10,10 @@ import { fetchWithTimeout, isRecord, readJsonWithLimit } from "./http.server";
 export async function verifyFirebaseToken(idToken: string): Promise<string> {
   // Firebase Web API keys are public identifiers by design, but they must come
   // from the environment - never hardcoded in source.
-  const apiKey = process.env.VITE_FIREBASE_API_KEY;
+  // VITE_ variables are client-only at build time; the server runtime needs
+  // FIREBASE_API_KEY (set as a server environment variable on the host). Fall
+  // back to VITE_FIREBASE_API_KEY for local dev where Vite loads .env.
+  const apiKey = process.env.FIREBASE_API_KEY || process.env.VITE_FIREBASE_API_KEY;
   if (!apiKey) {
     console.error("[auth] VITE_FIREBASE_API_KEY is not configured");
     throw new Error("Unauthorized");
@@ -65,11 +68,11 @@ export async function verifyFirebaseToken(idToken: string): Promise<string> {
  * enforce it so missing edge bindings cannot silently disable the gate.
  */
 export async function verifyAppCheck(token: string | undefined): Promise<boolean> {
-  // Only development/test runtimes may opt out by omission. This prevents an
-  // edge deployment that failed to expose its environment bindings from
-  // silently disabling App Check.
-  const localRuntime = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
-  if (localRuntime && process.env.ENFORCE_APP_CHECK !== "true") return true;
+  // App Check is opt-in: enforce only when ENFORCE_APP_CHECK=true. When App
+  // Check isn't provisioned (no ReCaptcha site key / no enforcement flag), a
+  // missing or invalid token must NOT block requests — otherwise every
+  // production deployment without ReCaptcha would surface "Session expired."
+  if (process.env.ENFORCE_APP_CHECK !== "true") return true;
   if (!token) return false;
   try {
     const adminApp = await getAdminApp();
