@@ -2,7 +2,7 @@ import { initializeApp, getApps, type FirebaseOptions } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import {
   initializeAppCheck,
-  ReCaptchaV3Provider,
+  ReCaptchaEnterpriseProvider,
   getToken as getAppCheckRawToken,
   type AppCheck,
 } from "firebase/app-check";
@@ -59,7 +59,7 @@ try {
   throw new Error("Failed to initialize Google sign-in provider.");
 }
 
-// App Check (ReCaptcha v3). Needs VITE_RECAPTCHA_SITE_KEY; when absent (local
+// App Check (reCAPTCHA Enterprise). Needs VITE_RECAPTCHA_SITE_KEY; when absent (local
 // dev without a provisioned project) the provider is skipped and the frontend
 // sends no token — the server only enforces when ENFORCE_APP_CHECK=true.
 let appCheck: AppCheck | null = null;
@@ -67,7 +67,7 @@ const recaptchaSiteKey = env.VITE_RECAPTCHA_SITE_KEY as string | undefined;
 if (recaptchaSiteKey) {
   try {
     appCheck = initializeAppCheck(app, {
-      provider: new ReCaptchaV3Provider(recaptchaSiteKey),
+      provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
       isTokenAutoRefreshEnabled: true,
     });
   } catch (err) {
