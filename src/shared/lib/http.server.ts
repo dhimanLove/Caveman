@@ -26,7 +26,10 @@ export async function fetchWithTimeout(
 /** Read an upstream body without allowing a remote response to grow memory
  * without bound. All server-side callers handling attacker-selectable remote
  * content should use this helper instead of response.text()/response.json(). */
-export async function readResponseTextWithLimit(response: Response, maxBytes: number): Promise<string> {
+export async function readResponseTextWithLimit(
+  response: Response,
+  maxBytes: number,
+): Promise<string> {
   const contentLength = response.headers.get("content-length");
   const advertisedLength = contentLength ? Number(contentLength) : NaN;
   if (Number.isFinite(advertisedLength) && advertisedLength > maxBytes) {

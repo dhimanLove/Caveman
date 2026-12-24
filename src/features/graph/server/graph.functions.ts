@@ -134,9 +134,7 @@ export const fetchCommitGraph = createServerFn({ method: "GET" })
       { headers },
       8_000,
     );
-    const repoPayload: unknown = repoRes.ok
-      ? await readJsonWithLimit(repoRes, 256 * 1024)
-      : {};
+    const repoPayload: unknown = repoRes.ok ? await readJsonWithLimit(repoRes, 256 * 1024) : {};
     const branch = asString(asRecord(repoPayload).default_branch, "main");
 
     return {

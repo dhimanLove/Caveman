@@ -173,7 +173,8 @@ function LandingPage() {
         section from real context. It supports 17+ customizable sections, technical to friendly
         tones, and is designed to finish within the configured generation window. Caveman is free
         during early access and requires a Google sign-in for generation. Public repositories work
-        by default. Private repository scanning is not enabled because repository access must be bound to the requesting GitHub user.
+        by default. Private repository scanning is not enabled because repository access must be
+        bound to the requesting GitHub user.
       </div>
     </div>
   );

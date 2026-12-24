@@ -184,7 +184,10 @@ export async function consumeQuota(uid: string): Promise<QuotaResult> {
     return result;
   } catch (err) {
     if (requiresDurableRateLimit()) {
-      console.error("[rate-limit] Durable transaction failed; refusing the in-memory fallback.", err);
+      console.error(
+        "[rate-limit] Durable transaction failed; refusing the in-memory fallback.",
+        err,
+      );
       throw new Error("Durable Firestore rate limiting is unavailable.");
     }
     if (!warnedTransactionFallback) {
@@ -370,7 +373,10 @@ export async function consumeGlobalCap(): Promise<GlobalCapResult> {
     return result;
   } catch (err) {
     if (requiresDurableRateLimit()) {
-      console.error("[rate-limit] Durable global-cap transaction failed; refusing memory fallback.", err);
+      console.error(
+        "[rate-limit] Durable global-cap transaction failed; refusing memory fallback.",
+        err,
+      );
       throw new Error("Durable Firestore global quota is unavailable.");
     }
     if (!warnedTransactionFallback) {
