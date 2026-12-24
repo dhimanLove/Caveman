@@ -7,8 +7,20 @@ import {
   type AppCheck,
 } from "firebase/app-check";
 
+// ── Reload once on stale chunk (vite preload failure), with loop protection ──
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (event) => {
+    const last = Number(sessionStorage.getItem("chunk-reload") || 0);
+    if (Date.now() - last < 10_000) return; // reload loop se bachao
+    sessionStorage.setItem("chunk-reload", String(Date.now()));
+    event.preventDefault();
+    window.location.reload();
+  });
+}
+
 const env = import.meta.env;
 
+// ── Validate Firebase config ─────────────────────────────────────────────────
 const requiredConfig = {
   apiKey: env.VITE_FIREBASE_API_KEY as string | undefined,
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
@@ -18,12 +30,10 @@ const requiredConfig = {
   appId: env.VITE_FIREBASE_APP_ID as string | undefined,
 };
 
-// No hardcoded fallbacks - configuration comes from the environment (.env /
-// hosting provider env vars). Firebase web keys are public identifiers by
-// design, but they still belong in configuration, not source.
 const missingFields = Object.entries(requiredConfig)
   .filter(([, v]) => !v)
   .map(([k]) => k);
+
 if (missingFields.length > 0) {
   throw new Error(
     `Firebase config missing: ${missingFields.join(", ")}. Add the VITE_FIREBASE_* variables to your .env file.`,
@@ -32,6 +42,7 @@ if (missingFields.length > 0) {
 
 const firebaseConfig: FirebaseOptions = requiredConfig;
 
+// ── 1. Initialize Firebase app ──────────────────────────────────────────────
 let app: ReturnType<typeof initializeApp>;
 try {
   app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
@@ -42,6 +53,27 @@ try {
   );
 }
 
+// ── 2. Initialize App Check — MUST run before any other Firebase service ────
+// ReCaptchaEnterpriseProvider requires VITE_RECAPTCHA_SITE_KEY. When the key
+// is absent (local dev without a provisioned project), App Check is skipped
+// and no token is sent — enforcement is only active server-side when enabled.
+let appCheck: AppCheck | null = null;
+const recaptchaSiteKey = env.VITE_RECAPTCHA_SITE_KEY as string | undefined;
+
+if (typeof window !== "undefined" && recaptchaSiteKey) {
+  try {
+    appCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+    console.log("[firebase] App Check initialized ✅");
+  } catch (err) {
+    console.error("[firebase] App Check initialization failed:", err);
+    appCheck = null;
+  }
+}
+
+// ── 3. Initialize Auth — AFTER App Check so tokens attach to auth requests ───
 let auth: ReturnType<typeof getAuth>;
 try {
   auth = getAuth(app);
@@ -50,6 +82,7 @@ try {
   throw new Error("Firebase auth initialization failed. Check your project configuration.");
 }
 
+// ── 4. Google provider ──────────────────────────────────────────────────────
 let googleProvider: GoogleAuthProvider;
 try {
   googleProvider = new GoogleAuthProvider();
@@ -59,30 +92,15 @@ try {
   throw new Error("Failed to initialize Google sign-in provider.");
 }
 
-// App Check (reCAPTCHA Enterprise). Needs VITE_RECAPTCHA_SITE_KEY; when absent (local
-// dev without a provisioned project) the provider is skipped and the frontend
-// sends no token — the server only enforces when ENFORCE_APP_CHECK=true.
-let appCheck: AppCheck | null = null;
-const recaptchaSiteKey = env.VITE_RECAPTCHA_SITE_KEY as string | undefined;
-if (typeof window !== "undefined" && recaptchaSiteKey) {
-  try {
-    appCheck = initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
-      isTokenAutoRefreshEnabled: true,
-    });
-  } catch (err) {
-    console.error("[firebase] App Check initialization failed (App Check disabled):", err);
-    appCheck = null;
-  }
-}
-
-/** Returns an App Check attestation token, or "" when App Check is disabled. */
+// ── 5. App Check token helper ───────────────────────────────────────────────
+/** Returns an App Check attestation token, or "" when App Check is unavailable. */
 export async function getAppCheckFrontendToken(): Promise<string> {
   if (!appCheck) return "";
   try {
     const state = await getAppCheckRawToken(appCheck, false);
     return state.token;
-  } catch {
+  } catch (err) {
+    console.error("[firebase] App Check token fetch failed:", err);
     return "";
   }
 }
