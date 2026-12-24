@@ -75,7 +75,7 @@ function hasDurableFirebaseConfig(): boolean {
 }
 
 function requiresDurableRateLimit(): boolean {
-  return process.env.NODE_ENV === "production" || process.env.REQUIRE_DURABLE_RATE_LIMIT === "true";
+  return process.env.REQUIRE_DURABLE_RATE_LIMIT === "true";
 }
 
 function warnMemoryFallback(message: string): void {
