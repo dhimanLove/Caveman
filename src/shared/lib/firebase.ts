@@ -64,7 +64,7 @@ try {
 // sends no token — the server only enforces when ENFORCE_APP_CHECK=true.
 let appCheck: AppCheck | null = null;
 const recaptchaSiteKey = env.VITE_RECAPTCHA_SITE_KEY as string | undefined;
-if (recaptchaSiteKey) {
+if (typeof window !== "undefined" && recaptchaSiteKey) {
   try {
     appCheck = initializeAppCheck(app, {
       provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
