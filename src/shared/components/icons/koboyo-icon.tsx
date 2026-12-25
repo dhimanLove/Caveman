@@ -29,7 +29,7 @@ const KOBOYO_ICON_MAP: Record<string, string> = {
   "pickaxe": "loading-spinner-own",    // https://koboyo.com/icons/loading-spinner-own
 
   // Dashboard / system — exact koboyo URLs
-  "monitor": "adjusting-monitor",      // https://koboyo.com/icons/adjusting-monitor
+  "monitor": "face-scan-frame-drawn",      // https://koboyo.com/icons/face-scan-frame-drawn
   "database": "database",              // https://koboyo.com/icons/database
   "books": "librarian-books",          // https://koboyo.com/icons/librarian-books
   "box": "full-tray",
