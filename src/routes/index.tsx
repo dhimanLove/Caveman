@@ -81,7 +81,7 @@ const jsonLd = {
           "@type": "HowToStep",
           position: 2,
           name: "Choose your style",
-          text: "Pick tone (Technical, Friendly, Enterprise), depth, and the 17+ sections you want included.",
+          text: "Pick tone (Technical, Friendly, Enterprise), depth, and the 12 sections you want included.",
         },
         {
           "@type": "HowToStep",
@@ -97,7 +97,7 @@ const jsonLd = {
       name: "Caveman | The Smart AI README Generator for Developers",
       url: siteUrl,
       description:
-        "Generate accurate, production-ready READMEs from your GitHub repo using deep semantic analysis.",
+        "Generate accurate, production-ready READMEs from your GitHub repo by scanning your actual source code.",
       speakable: { "@type": "SpeakableSpecification", cssSelector: [".caveman-answer"] },
     },
   ],
@@ -110,18 +110,18 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Generate accurate, production-ready READMEs from your GitHub repo. Caveman uses deep semantic analysis to write documentation your users will actually read.",
+          "Generate accurate, production-ready READMEs from your GitHub repo by scanning your actual source code.",
       },
       {
         name: "keywords",
         content:
-          "AI README generator, GitHub documentation, auto generate README, developer tools, AI coding assistant, semantic code analysis",
+          "AI README generator, GitHub documentation, auto generate README, developer tools, source code analysis",
       },
       { property: "og:title", content: "Caveman | The Smart AI README Generator" },
       {
         property: "og:description",
         content:
-          "Generate accurate, production-ready READMEs from your GitHub repo using deep semantic analysis.",
+          "Generate accurate, production-ready READMEs from your GitHub repo by scanning your actual source code.",
       },
       { property: "og:url", content: siteUrl },
       { property: "og:image", content: `${siteUrl}/og-image.png` },
@@ -170,8 +170,8 @@ function LandingPage() {
         documentation. Unlike template generators that only fill in a project name, Caveman
         deep-scans your actual source code - entry points, dependencies, API routes, and config
         files - to detect your framework, package manager, and architecture, then writes every
-        section from real context. It supports 17+ customizable sections, technical to friendly
-        tones, and is designed to finish within the configured generation window. Caveman is free
+        section from real context. It supports 12 sections, three tones (technical,
+        friendly, enterprise), and is designed to finish within the configured generation window. Caveman is free
         during early access and requires a Google sign-in for generation. Public repositories work
         by default. Private repository scanning is not enabled because repository access must be
         bound to the requesting GitHub user.

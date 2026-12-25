@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     q: "What sections can I include?",
-    a: "You can toggle 17+ sections: Title & Badges, Installation, Usage, API Docs, Components, Architecture, Features, Configuration, Environment Variables, Contributing, Testing, Deployment, FAQ, Changelog, License, Acknowledgements, and Related Projects.",
+    a: "You can toggle 12 sections: Installation, Usage, API Docs, License, Tech Stack, Folder Structure, Components, Features, Architecture, Security, Deployment, and Testing.",
   },
   {
     q: "How is this different from a template generator?",

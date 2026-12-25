@@ -81,9 +81,9 @@ const jsonLd = {
         "AI-powered README generator for developers. Generate professional, accurate documentation from GitHub URLs or project descriptions. Caveman deep-scans source code to write READMEs that match your actual architecture.",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       featureList: [
-        "Deep code analysis",
+        "Source code analysis",
         "Stack auto-detection",
-        "17+ customizable sections",
+        "12 sections",
         "Tone and style control",
         "Package manager detection",
       ],

@@ -45,7 +45,7 @@ function AnimatedCounter({ target, suffix = "" }: { target: number; suffix?: str
 }
 
 const stats = [
-  { target: 17, suffix: "+", label: "README sections" },
+  { target: 12, suffix: "", label: "README sections" },
   { target: 3, suffix: "", label: "writing tones" },
   { target: 3, suffix: "", label: "documentation depths" },
   { target: 90, suffix: "s", label: "target generation window" },
