@@ -48,7 +48,7 @@ const features = [
     tag: "Quality",
   },
   {
-    icon: <KoboyoIcon name="books" />,
+    icon: <KoboyoIcon name="face-scan" />,
     art: "faceBook" as const,
     artAlt: "hand-drawn face behind a book illustration",
     title: "12 sections",
