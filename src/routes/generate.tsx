@@ -171,8 +171,8 @@ function SectionPicker({
         aria-expanded={open}
         className="btn-ghost w-full justify-between text-xs !rounded-full !py-2"
       >
-        <span>{all ? `All ${ALL_SECTIONS.length} sections` : `${selected.length} selected`}</span>{" "}
-        <KoboyoIcon name="face-scan" size={10} />
+        <span>{all ? `All ${ALL_SECTIONS.length} sections` : `${selected.length} selected`}</span>
+        <KoboyoIcon name="person-selecting-card" size={14} />
       </button>
       {open && (
         <div className="mt-2 rounded-lg border border-bone bg-paper p-1">
@@ -380,7 +380,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
         <Field label="Style">
           <OptionList options={STYLE_OPTIONS} value={style} onSelect={selectStyle} />
         </Field>
-        <Field label={<span className="flex items-center gap-1"><KoboyoIcon name="face-scan" size={11} /> Sections</span>}>
+        <Field label="Sections">
           <SectionPicker
             selected={sections}
             onChange={(next) => {

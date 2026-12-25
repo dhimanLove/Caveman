@@ -34,6 +34,7 @@ const KOBOYO_ICON_MAP: Record<string, string> = {
   "books": "librarian-books",          // https://koboyo.com/icons/librarian-books
   "box": "full-tray",
   "architect": "cartoon-pencil",
+  "person-selecting-card": "person-selecting-card", // https://koboyo.com/icons/person-selecting-card
 
   // HowItWorks custom icons
   "cloud-upload": "eye",
