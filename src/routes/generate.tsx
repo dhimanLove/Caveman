@@ -468,7 +468,12 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
                     value={value}
                     className={`h-6 gap-1 px-2.5 ${TAB_CLASS}`}
                   >
-                    <KoboyoIcon name={icon} size={10} /> {label}
+                    <KoboyoIcon
+                      name={icon}
+                      size={11}
+                      className="data-[state=active]:invert data-[state=active]:sepia data-[state=active]:saturate-200 data-[state=active]:hue-rotate-[270deg] data-[state=active]:brightness-[1.5]"
+                    />
+                    {label}
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -477,12 +482,12 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
               onClick={copy}
               variant="outline"
               size="sm"
-              className="h-7 gap-1 px-3 text-[10px]"
+              className="h-7 gap-1 px-3 text-xs font-medium"
             >
               {copied ? (
-                <KoboyoIcon name="check" size={10} />
+                <KoboyoIcon name="check" size={11} />
               ) : (
-                <KoboyoIcon name="copy" size={10} />
+                <KoboyoIcon name="copy" size={11} />
               )}{" "}
               {copied ? "Copied" : "Copy"}
             </Button>
@@ -490,9 +495,9 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
               onClick={download}
               variant="outline"
               size="sm"
-              className="h-7 gap-1 px-3 text-[10px]"
+              className="h-7 gap-1 px-3 text-xs font-medium"
             >
-              <KoboyoIcon name="download" size={10} /> Download
+              <KoboyoIcon name="download" size={11} /> Download
             </Button>
           </div>
         </div>
