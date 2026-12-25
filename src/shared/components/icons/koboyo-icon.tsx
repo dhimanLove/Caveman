@@ -2,24 +2,24 @@ import { cn } from "@/shared/lib/utils";
 
 /**
  * Maps Caveman UI icon names to Koboyo illustration SVG filenames.
- * Koboyo provides hand-drawn illustrations (not monochrome UI icons),
- * so each UI concept is mapped to the closest matching illustration.
+ * All icons use hand-drawn face / person illustrations so the UI stays
+ * visually consistent across every device.
  */
 const KOBOYO_ICON_MAP: Record<string, string> = {
   // Navigation / actions
   "arrow-right": "person-deploying-release",
   "chevron-down": "course-coding",
-  "link": "person-demoing-integration",
+  "link": "person-integration",
   "log-out": "person-deploying-release",
 
   // Status / feedback
-  "check": "person-designing-schema",
+  "check": "face-behind-book",
   "warning": "nervous-face",
-  "magnifying-glass": "person-debugging-api",
+  "magnifying-glass": "person-demoing-api",
 
   // File / code
-  "file-code": "abstract-syntax-tree",
-  "code": "abstract-syntax-tree",
+  "file-code": "person-documenting-api",
+  "code": "person-documenting-api",
   "download": "folder-down",
   "copy": "full-tray",
 
@@ -30,14 +30,14 @@ const KOBOYO_ICON_MAP: Record<string, string> = {
 
   // Dashboard / system
   "monitor": "person-building-dashboard",
-  "database": "person-configuring-server",
+  "database": "person-server",
   "books": "face-behind-book",
   "box": "full-tray",
   "architect": "person-designing-schema",
 
   // HowItWorks custom icons
   "cloud-upload": "person-demoing-api",
-  "group-link": "person-demoing-integration",
+  "group-link": "person-integration",
   "face-scan": "person-demoing-api",
 } as const;
 
