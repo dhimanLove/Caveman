@@ -1,6 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef, type ReactNode } from "react";
 import type { User } from "firebase/auth";
 import { motion } from "framer-motion";
 import { KoboyoIcon } from "@/shared/components/icons/koboyo-icon";
@@ -234,6 +234,8 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const [copied, setCopied] = useState(false);
   const [step, setStep] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const startTimeRef = useRef<number>(0);
+  const [elapsedMs, setElapsedMs] = useState(0);
   const { isPending, data, error, cooldownExpiry, localRemaining, generate } = useGenerate();
 
   // Keyed on the result object, so regenerating always discards old edits.
@@ -245,6 +247,14 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
     setStep(0);
     if (!isPending) return;
     const id = window.setInterval(() => setStep((i) => Math.min(i + 1, LOADING.length - 1)), 2500);
+    return () => window.clearInterval(id);
+  }, [isPending]);
+
+  useEffect(() => {
+    setElapsedMs(0);
+    if (!isPending) return;
+    startTimeRef.current = Date.now();
+    const id = window.setInterval(() => setElapsedMs(Date.now() - startTimeRef.current), 1000);
     return () => window.clearInterval(id);
   }, [isPending]);
 
@@ -349,7 +359,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
               <button
                 type="button"
                 onClick={() => setUrl("https://github.com/facebook/create-react-app")}
-                className="mt-2 w-full flex items-center justify-center gap-1 text-[10px] text-fog hover:text-ink transition-colors"
+                className="mt-2 w-full flex items-center justify-center gap-1 text-xs font-medium text-ink hover:text-electric-iris transition-colors"
               >
                 <KoboyoIcon name="arrow-right" size={10} />
                 Try example repo
@@ -365,7 +375,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
               className="w-full resize-none rounded-lg border border-bone bg-paper px-3 py-2 text-xs text-ink outline-none focus:border-ink"
             />
           )}
-          <p className="generate-helper-text text-[10px]">Only public GitHub repositories work.</p>
+          <p className="generate-helper-text text-xs font-small text-fog">Only public GitHub repositories work.</p>
         </Field>
         <Field label="Style">
           <OptionList options={STYLE_OPTIONS} value={style} onSelect={selectStyle} />
@@ -398,6 +408,14 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             </span>
           )}
         </Button>
+        {isPending && elapsedMs > 0 && (
+          <p className="mt-2 text-xs font-medium text-fog">
+            Generation time: {(elapsedMs / 1000).toFixed(0)}s
+          </p>
+        )}
+        <p className="mt-2 text-xs font-medium text-fog">
+          Remaining quota: {data?.remaining ?? localRemaining}/8
+        </p>
         {error && (
           <div
             role="alert"
@@ -422,7 +440,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           fallback={<CavemanMark className="h-24 w-24" iconClassName="h-16 w-16" />}
         />
         <h3 className="text-base font-medium text-ink">Building your README</h3>
-        <p className="mt-2 text-xs text-ink/50">{LOADING[step]}</p>
+        <p className="mt-2 text-xs font-medium text-fog">{LOADING[step]}</p>
       </div>
     );
   } else if (!data?.readme) {
@@ -430,7 +448,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
         <KoboyoIcon name="file-code" size={20} className="mb-3 text-ink/60" />
         <h3 className="text-sm font-medium text-ink">Ready to Generate</h3>
-        <p className="mt-1 text-xs text-ink/40">Choose your options, then click generate.</p>
+        <p className="mt-1 text-xs font-medium text-fog">Choose your options, then click generate.</p>
       </div>
     );
   } else {
@@ -501,7 +519,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             />
           )}
         </div>
-        <div className="flex gap-4 border-t border-bone px-5 py-3 text-[10px] text-ink/40">
+        <div className="flex gap-4 border-t border-bone px-5 py-3 text-xs font-medium text-ink/60">
           <span>{stats.words} words</span>
           <span>{readme.length} chars</span>
           <span>{stats.lines} lines</span>
@@ -521,7 +539,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           </span>
         </Link>
         <div className="flex items-center gap-3">
-          <span className="text-[10px] tabular-nums text-ink/60">
+          <span className="text-sm font-normal tabular-nums text-ink">
             {data?.remaining ?? localRemaining}/8 remaining
           </span>
           <Button
