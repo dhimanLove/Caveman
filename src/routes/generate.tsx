@@ -1,23 +1,9 @@
+/* eslint-disable prettier/prettier */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { User } from "firebase/auth";
 import { motion } from "framer-motion";
-import {
-  IconLink as LinkIcon,
-  IconWarning as Warning,
-  IconMagnifyingGlass as MagnifyingGlass,
-  IconCheck as Check,
-  IconArrowRight as ArrowRightIcon,
-  IconDownload as Download,
-  IconCopy as Copy,
-  IconFileCode as FileCode,
-  IconLogOut as SignOut,
-  IconChevronDown as CaretDown,
-  IconEye as Eye,
-  IconCode as CodeIcon,
-  IconPencil as PencilSimple,
-  IconPickaxe as Pickaxe,
-} from "@/shared/components/icons";
+import { KoboyoIcon } from "@/shared/components/icons/koboyo-icon";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useGenerate } from "@/features/generation/hooks/useGenerate";
 import { SignInScreen } from "@/features/auth/components/SignInScreen";
@@ -115,9 +101,9 @@ const LOADING = [
 ];
 
 const VIEWS = [
-  { value: "preview", label: "Preview", Icon: Eye },
-  { value: "raw", label: "Raw", Icon: CodeIcon },
-  { value: "edit", label: "Edit", Icon: PencilSimple },
+  { value: "preview", label: "Preview", icon: "eye" },
+  { value: "raw", label: "Raw", icon: "code" },
+  { value: "edit", label: "Edit", icon: "pencil" },
 ] as const;
 
 const TAB_CLASS =
@@ -186,7 +172,7 @@ function SectionPicker({
         className="btn-ghost w-full justify-between text-xs !rounded-full !py-2"
       >
         <span>{all ? `All ${ALL_SECTIONS.length} sections` : `${selected.length} selected`}</span>
-        <CaretDown size={10} className={open ? "rotate-180" : ""} />
+        <KoboyoIcon name="chevron-down" size={10} className={open ? "rotate-180" : ""} />
       </button>
       {open && (
         <div className="mt-2 rounded-lg border border-bone bg-paper p-1">
@@ -223,7 +209,8 @@ function GeneratePage() {
           Generate a README from any GitHub repo
         </h1>
         <div className="mt-8 flex items-center gap-2 text-xs text-fog">
-          <Pickaxe size={15} className="animate-pulse text-electric-iris" /> Loading generator…
+          <KoboyoIcon name="pickaxe" size={15} className="animate-pulse text-electric-iris" />{" "}
+          Loading generator…
         </div>
       </div>
     );
@@ -347,9 +334,10 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           </Tabs>
           {tab === "url" ? (
             <div className="relative">
-              <LinkIcon
+              <KoboyoIcon
+                name="link"
                 size={12}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/40"
+                className="absolute left-3 top-5 -translate-y-1/2 text-fog"
               />
               <Input
                 value={url}
@@ -363,7 +351,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
                 onClick={() => setUrl("https://github.com/facebook/create-react-app")}
                 className="mt-2 w-full flex items-center justify-center gap-1 text-[10px] text-fog hover:text-ink transition-colors"
               >
-                <ArrowRightIcon size={10} />
+                <KoboyoIcon name="arrow-right" size={10} />
                 Try example repo
               </button>
             </div>
@@ -401,11 +389,12 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
         >
           {isPending ? (
             <span className="flex items-center gap-2">
-              <Pickaxe size={13} /> {LOADING[step]}
+              <KoboyoIcon name="pickaxe" size={13} /> {LOADING[step]}
             </span>
           ) : (
             <span className="flex items-center gap-2">
-              <MagnifyingGlass size={13} /> Generate README <ArrowRightIcon size={11} />
+              <KoboyoIcon name="magnifying-glass" size={13} /> Generate README{" "}
+              <KoboyoIcon name="arrow-right" size={11} />
             </span>
           )}
         </Button>
@@ -414,7 +403,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             role="alert"
             className="flex items-start gap-2 rounded-lg border border-err/30 bg-err/5 p-3 text-xs text-err"
           >
-            <Warning size={13} className="mt-0.5 shrink-0" /> {error}
+            <KoboyoIcon name="warning" size={13} className="mt-0.5 shrink-0" /> {error}
           </div>
         )}
       </div>
@@ -439,7 +428,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   } else if (!data?.readme) {
     main = (
       <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
-        <FileCode size={20} className="mb-3 text-ink/60" />
+        <KoboyoIcon name="file-code" size={20} className="mb-3 text-ink/60" />
         <h3 className="text-sm font-medium text-ink">Ready to Generate</h3>
         <p className="mt-1 text-xs text-ink/40">Choose your options, then click generate.</p>
       </div>
@@ -449,19 +438,19 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-bone px-5 py-3">
           <span className="flex items-center gap-2 text-xs font-medium text-ink">
-            <FileCode size={14} /> README.md
+            <KoboyoIcon name="file-code" size={14} /> README.md
             {stats.truncated && <span className="text-err">Output may be truncated</span>}
           </span>
           <div className="flex flex-wrap items-center gap-2">
             <Tabs value={view} onValueChange={(v) => setView(v as View)}>
               <TabsList className="h-8 bg-cream">
-                {VIEWS.map(({ value, label, Icon }) => (
+                {VIEWS.map(({ value, label, icon }) => (
                   <TabsTrigger
                     key={value}
                     value={value}
                     className={`h-6 gap-1 px-2.5 ${TAB_CLASS}`}
                   >
-                    <Icon size={10} /> {label}
+                    <KoboyoIcon name={icon} size={10} /> {label}
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -472,7 +461,12 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
               size="sm"
               className="h-7 gap-1 px-3 text-[10px]"
             >
-              {copied ? <Check size={10} /> : <Copy size={10} />} {copied ? "Copied" : "Copy"}
+              {copied ? (
+                <KoboyoIcon name="check" size={10} />
+              ) : (
+                <KoboyoIcon name="copy" size={10} />
+              )}{" "}
+              {copied ? "Copied" : "Copy"}
             </Button>
             <Button
               onClick={download}
@@ -480,7 +474,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
               size="sm"
               className="h-7 gap-1 px-3 text-[10px]"
             >
-              <Download size={10} /> Download
+              <KoboyoIcon name="download" size={10} /> Download
             </Button>
           </div>
         </div>
@@ -552,7 +546,8 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             size="sm"
             className="h-7 gap-1 px-3 text-[10px]"
           >
-            <SignOut size={10} /> <span className="hidden sm:inline">Sign out</span>
+            <KoboyoIcon name="log-out" size={10} />{" "}
+            <span className="hidden sm:inline">Sign out</span>
           </Button>
           <ThemeToggle />
         </div>
