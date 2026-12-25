@@ -341,8 +341,9 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   );
 
   const sidebar = (
-    <div className="flex flex-col">
-      <div className="space-y-4 border-b border-bone p-4">
+    <div className="flex flex-col h-full">
+      {/* 1. Source */}
+      <div className="space-y-3 p-4">
         <Field label="Source">
           <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
             <TabsList className="grid h-9 w-full grid-cols-2 bg-cream">
@@ -358,7 +359,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             <div className="relative">
               <LinkIcon
                 size={12}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/40"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-fog"
               />
               <Input
                 value={url}
@@ -388,9 +389,17 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           )}
           <p className="generate-helper-text text-[10px]">Only public GitHub repositories work.</p>
         </Field>
-        <Field label="Style">
+      </div>
+
+      {/* 2. Documentation Style */}
+      <div className="space-y-3 p-4 border-t border-bone">
+        <Field label="Documentation Style">
           <OptionList options={STYLE_OPTIONS} value={style} onSelect={selectStyle} />
         </Field>
+      </div>
+
+      {/* 3. Sections */}
+      <div className="space-y-3 p-4 border-t border-bone">
         <Field label="Sections">
           <SectionPicker
             selected={sections}
@@ -400,9 +409,17 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             }}
           />
         </Field>
+      </div>
+
+      {/* 4. Tone */}
+      <div className="space-y-3 p-4 border-t border-bone">
         <Field label="Tone">
           <OptionList options={TONE_OPTIONS} value={tone} onSelect={setTone} />
         </Field>
+      </div>
+
+      {/* 5. Generate README */}
+      <div className="space-y-3 p-4 border-t border-bone">
         <Button
           onClick={submit}
           disabled={disabled}
@@ -440,7 +457,13 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           </div>
         )}
       </div>
-      {data?.discovery && <AutoDetectionPanel discovery={data.discovery} />}
+
+      {/* 6. Auto-detected Stack (collapsible section) */}
+      {data?.discovery && (
+        <div className="space-y-3 p-4 border-t border-bone">
+          <AutoDetectionPanel discovery={data.discovery} />
+        </div>
+      )}
     </div>
   );
 
@@ -473,15 +496,15 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       </div>
     );
   } else {
-    const isSplit = view === "preview";
     main = (
-      <div className="flex min-h-0 flex-1">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-bone px-5 py-3 shrink-0">
-          <span className="flex items-center gap-2 text-xs font-medium text-ink">
+      <div className="flex min-h-0 flex-1 overflow-hidden bg-paper">
+        {/* Unified workspace toolbar */}
+        <div className="flex items-center justify-between border-b border-bone px-5 py-3 shrink-0 bg-paper">
+          <div className="flex items-center gap-2 text-xs font-medium text-ink">
             <FileCode size={14} /> README.md
             {stats.truncated && <span className="text-err">Output may be truncated</span>}
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
+          </div>
+          <div className="flex items-center gap-2">
             <Tabs value={view} onValueChange={(v) => setView(v as View)}>
               <TabsList className="h-8 bg-cream">
                 {VIEWS.map(({ value, label, Icon }) => (
@@ -495,69 +518,59 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
                 ))}
               </TabsList>
             </Tabs>
-            <Button
-              onClick={copy}
-              variant="outline"
-              size="sm"
-              className="h-7 gap-1 px-3 text-[10px]"
-            >
-              {copied ? <Check size={10} /> : <Copy size={10} />} {copied ? "Copied" : "Copy"}
-            </Button>
-            <Button
-              onClick={download}
-              variant="outline"
-              size="sm"
-              className="h-7 gap-1 px-3 text-[10px]"
-            >
-              <Download size={10} /> Download
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={copy}
+                variant="outline"
+                size="sm"
+                className="h-7 gap-1 px-3 text-[10px]"
+              >
+                {copied ? <Check size={10} /> : <Copy size={10} />} {copied ? "Copied" : "Copy"}
+              </Button>
+              <Button
+                onClick={download}
+                variant="outline"
+                size="sm"
+                className="h-7 gap-1 px-3 text-[10px]"
+              >
+                <Download size={10} /> Download
+              </Button>
+            </div>
           </div>
         </div>
-        {isSplit ? (
-          <div className="flex min-h-0 flex-1 overflow-hidden">
-            {/* Left: Editor */}
-            <div className="w-1/2 border-r border-bone flex flex-col overflow-hidden">
-              <div className="px-4 py-3 border-b border-bone bg-cream shrink-0">
-                <p className="text-[10px] text-ink/60 uppercase tracking-[0.15em] font-medium">
-                  Edit Markdown
-                </p>
-              </div>
-              <textarea
-                value={readme}
-                onChange={(e) => setReadme(e.target.value)}
-                spellCheck={false}
-                className="flex-1 w-full resize-none bg-paper font-mono text-sm text-ink outline-none p-4 overflow-y-auto"
-              />
+
+        {/* Two equally distributed panels (Editor + Live Preview) */}
+        <div className="grid grid-cols-2 min-w-0 min-h-0 overflow-hidden">
+          {/* Editor panel */}
+          <div className="min-w-0 flex flex-col overflow-hidden border-r border-bone">
+            <div className="px-6 py-3 border-b border-bone bg-cream shrink-0">
+              <p className="text-[10px] text-fog uppercase tracking-[0.15em] font-medium">
+                Edit Markdown
+              </p>
             </div>
-            {/* Right: Live Preview */}
-            <div className="w-1/2 flex flex-col overflow-hidden">
-              <div className="px-4 py-3 border-b border-bone bg-cream shrink-0">
-                <p className="text-[10px] text-ink/60 uppercase tracking-[0.15em] font-medium">
-                  Live Preview
-                </p>
-              </div>
-              <div className="flex-1 overflow-y-auto p-6 lg:p-8">
-                <MarkdownPreview text={readme} sourceUrl={sourceUrl} />
-              </div>
-            </div>
-          </div>
-        ) : view === "raw" ? (
-          <div className="readme-scroll min-h-0 flex-1 overflow-y-auto px-5 py-6" data-lenis-prevent>
-            <pre className="select-text whitespace-pre-wrap font-mono text-sm text-ink">
-              {readme}
-            </pre>
-          </div>
-        ) : (
-          <div className="readme-scroll min-h-0 flex-1 overflow-y-auto px-5 py-6" data-lenis-prevent>
             <textarea
               value={readme}
               onChange={(e) => setReadme(e.target.value)}
               spellCheck={false}
-              className="h-full min-h-[500px] w-full resize-none bg-paper font-mono text-sm text-ink outline-none p-4"
+              className="flex-1 w-full resize-none bg-paper font-mono text-[14px] text-ink outline-none p-6 overflow-y-auto leading-[1.65]"
             />
           </div>
-        )}
-        <div className="flex gap-4 border-t border-bone px-5 py-3 text-[10px] text-ink/40 shrink-0">
+
+          {/* Preview panel */}
+          <div className="min-w-0 flex flex-col overflow-hidden">
+            <div className="px-6 py-3 border-b border-bone bg-cream shrink-0">
+              <p className="text-[10px] text-fog uppercase tracking-[0.15em] font-medium">
+                Live Preview
+              </p>
+            </div>
+            <div className="flex-1 overflow-y-auto p-8 lg:p-10 bg-paper">
+              <MarkdownPreview text={readme} sourceUrl={sourceUrl} />
+            </div>
+          </div>
+        </div>
+
+        {/* Secondary info row */}
+        <div className="flex gap-4 border-t border-bone px-5 py-3 text-[10px] text-fog shrink-0 bg-paper">
           <span>{stats.words} words</span>
           <span>{readme.length} chars</span>
           <span>{stats.lines} lines</span>
@@ -615,15 +628,12 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side="left"
-          className="flex w-[300px] max-w-[85vw] flex-col gap-0 bg-paper p-0 lg:hidden"
+          className="flex w-[260px] max-w-[85vw] flex-col gap-0 bg-paper p-0 lg:hidden"
         >
           <SheetHeader className="border-b border-bone px-4 py-3 text-left">
             <SheetTitle className="text-[10px] uppercase tracking-[0.286em]">Options</SheetTitle>
           </SheetHeader>
-          <div
-            className="generate-sidebar-scroll min-h-0 flex-1 overflow-y-auto"
-            data-lenis-prevent
-          >
+          <div className="generate-sidebar-scroll min-h-0 flex-1 overflow-y-auto">
             {sidebar}
           </div>
         </SheetContent>
@@ -639,7 +649,9 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           animate={{ opacity: 1 }}
           className="flex min-h-0 flex-1"
         >
-          <aside className="generate-sidebar-scroll hidden w-[280px] shrink-0 overflow-y-auto border-r border-bone lg:block">
+          <aside
+            className="generate-sidebar-scroll hidden w-[260px] shrink-0 overflow-y-auto border-r border-bone lg:block"
+          >
             {sidebar}
           </aside>
           <main className="flex min-h-0 min-w-0 flex-1 flex-col">{main}</main>
