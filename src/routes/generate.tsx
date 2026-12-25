@@ -109,7 +109,7 @@ const VIEWS = [
 const TAB_CLASS =
   "text-xs data-[state=active]:bg-electric-iris data-[state=active]:text-white data-[state=active]:shadow-none";
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className="generate-control-group space-y-1.5">
       <label className="generate-control-label text-[10px] font-medium uppercase tracking-[0.286em]">
@@ -171,8 +171,8 @@ function SectionPicker({
         aria-expanded={open}
         className="btn-ghost w-full justify-between text-xs !rounded-full !py-2"
       >
-        <span>{all ? `All ${ALL_SECTIONS.length} sections` : `${selected.length} selected`}</span>
-        <KoboyoIcon name="chevron-down" size={10} className={open ? "rotate-180" : ""} />
+        <span>{all ? `All ${ALL_SECTIONS.length} sections` : `${selected.length} selected`}</span>{" "}
+        <KoboyoIcon name="face-scan" size={10} />
       </button>
       {open && (
         <div className="mt-2 rounded-lg border border-bone bg-paper p-1">
@@ -380,7 +380,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
         <Field label="Style">
           <OptionList options={STYLE_OPTIONS} value={style} onSelect={selectStyle} />
         </Field>
-        <Field label="Sections">
+        <Field label={<span className="flex items-center gap-1"><KoboyoIcon name="face-scan" size={11} /> Sections</span>}>
           <SectionPicker
             selected={sections}
             onChange={(next) => {
