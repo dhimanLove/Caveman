@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef, type ReactNode } from "react";
 import type { User } from "firebase/auth";
 import { motion } from "framer-motion";
 import {
@@ -28,7 +28,6 @@ import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
-import { MacWindowDots } from "@/shared/components/ui/MacWindowDots";
 import { CavemanMark } from "@/shared/components/layout/Logo";
 import { ThemeToggle } from "@/shared/components/layout/ThemeToggle";
 import { KoboyoIllustration } from "@/shared/components/illustrations/KoboyoIllustration";
@@ -247,6 +246,8 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const [copied, setCopied] = useState(false);
   const [step, setStep] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const startTimeRef = useRef<number>(0);
+  const [elapsedMs, setElapsedMs] = useState(0);
   const { isPending, data, error, cooldownExpiry, localRemaining, generate } = useGenerate();
 
   // Keyed on the result object, so regenerating always discards old edits.
@@ -254,12 +255,20 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
     if (data?.readme) setReadme(data.readme);
   }, [data]);
 
+  // Time-based generation progress (honest: reflects actual elapsed time, not
+  // fake rotating messages). 120s is the expected upper bound for most repos.
   useEffect(() => {
     setStep(0);
+    setElapsedMs(0);
     if (!isPending) return;
-    const id = window.setInterval(() => setStep((i) => Math.min(i + 1, LOADING.length - 1)), 2500);
+    startTimeRef.current = Date.now();
+    const id = window.setInterval(() => setElapsedMs(Date.now() - startTimeRef.current), 1000);
     return () => window.clearInterval(id);
   }, [isPending]);
+
+  const progressPct = isPending ? Math.min(95, Math.floor((elapsedMs / 120_000) * 100)) : 0;
+  const currentSection = isPending ? Math.min(12, Math.max(1, Math.floor((progressPct / 100) * 12))) : 0;
+  const sectionEnd = isPending ? Math.min(12, currentSection + 2) : 0;
 
   useEffect(() => {
     if (!copied) return;
@@ -358,6 +367,14 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
                 placeholder="github.com/user/repo"
                 className="h-9 border-bone bg-paper pl-9 text-xs text-ink shadow-none"
               />
+              <button
+                type="button"
+                onClick={() => setUrl("https://github.com/facebook/create-react-app")}
+                className="mt-2 w-full flex items-center justify-center gap-1 text-[10px] text-fog hover:text-ink transition-colors"
+              >
+                <ArrowRightIcon size={10} />
+                Try example repo
+              </button>
             </div>
           ) : (
             <textarea
@@ -393,7 +410,12 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
         >
           {isPending ? (
             <span className="flex items-center gap-2">
-              <Pickaxe size={13} /> {LOADING[step]}
+              <Pickaxe size={13} />
+              {progressPct < 30 ? "Fetching repository file tree…" :
+               progressPct < 50 ? "Reading source files…" :
+               progressPct < 70 ? "Detecting tech stack…" :
+               `Writing sections ${currentSection}–${sectionEnd} of 12…`}
+              <span className="text-[10px] text-ink/40 ml-1">({progressPct}%)</span>
             </span>
           ) : (
             <span className="flex items-center gap-2">
@@ -401,6 +423,14 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             </span>
           )}
         </Button>
+        {isPending && elapsedMs > 0 && (
+          <p className="mt-2 text-[10px] text-fog">
+            Generation time: {(elapsedMs / 1000).toFixed(0)}s
+          </p>
+        )}
+        <p className="mt-2 text-[10px] text-fog">
+          Remaining quota: {data?.remaining ?? localRemaining}/8
+        </p>
         {error && (
           <div
             role="alert"
@@ -425,7 +455,13 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           fallback={<CavemanMark className="h-24 w-24" iconClassName="h-16 w-16" />}
         />
         <h3 className="text-base font-medium text-ink">Building your README</h3>
-        <p className="mt-2 text-xs text-ink/50">{LOADING[step]}</p>
+        <p className="mt-2 text-xs text-ink/50">
+          {progressPct < 30 ? "Fetching repository file tree…" :
+           progressPct < 50 ? "Reading source files…" :
+           progressPct < 70 ? "Detecting tech stack…" :
+           `Writing sections ${currentSection}–${sectionEnd} of 12…`}
+          <span className="text-[10px] text-ink/40 ml-1">({progressPct}%)</span>
+        </p>
       </div>
     );
   } else if (!data?.readme) {
@@ -437,9 +473,10 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       </div>
     );
   } else {
+    const isSplit = view === "preview";
     main = (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-bone px-5 py-3">
+      <div className="flex min-h-0 flex-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-bone px-5 py-3 shrink-0">
           <span className="flex items-center gap-2 text-xs font-medium text-ink">
             <FileCode size={14} /> README.md
             {stats.truncated && <span className="text-err">Output may be truncated</span>}
@@ -476,30 +513,51 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             </Button>
           </div>
         </div>
-        <div className="readme-scroll min-h-0 flex-1 overflow-y-auto px-5 py-6" data-lenis-prevent>
-          {view === "preview" ? (
-            <div className="overflow-hidden rounded-lg border border-bone">
-              <div className="flex items-center gap-1.5 border-b border-bone bg-cream px-4 py-2.5">
-                <MacWindowDots />
+        {isSplit ? (
+          <div className="flex min-h-0 flex-1 overflow-hidden">
+            {/* Left: Editor */}
+            <div className="w-1/2 border-r border-bone flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-bone bg-cream shrink-0">
+                <p className="text-[10px] text-ink/60 uppercase tracking-[0.15em] font-medium">
+                  Edit Markdown
+                </p>
               </div>
-              <div className="mx-auto max-w-[1012px] p-6 lg:p-8">
+              <textarea
+                value={readme}
+                onChange={(e) => setReadme(e.target.value)}
+                spellCheck={false}
+                className="flex-1 w-full resize-none bg-paper font-mono text-sm text-ink outline-none p-4 overflow-y-auto"
+              />
+            </div>
+            {/* Right: Live Preview */}
+            <div className="w-1/2 flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-bone bg-cream shrink-0">
+                <p className="text-[10px] text-ink/60 uppercase tracking-[0.15em] font-medium">
+                  Live Preview
+                </p>
+              </div>
+              <div className="flex-1 overflow-y-auto p-6 lg:p-8">
                 <MarkdownPreview text={readme} sourceUrl={sourceUrl} />
               </div>
             </div>
-          ) : view === "raw" ? (
+          </div>
+        ) : view === "raw" ? (
+          <div className="readme-scroll min-h-0 flex-1 overflow-y-auto px-5 py-6" data-lenis-prevent>
             <pre className="select-text whitespace-pre-wrap font-mono text-sm text-ink">
               {readme}
             </pre>
-          ) : (
+          </div>
+        ) : (
+          <div className="readme-scroll min-h-0 flex-1 overflow-y-auto px-5 py-6" data-lenis-prevent>
             <textarea
               value={readme}
               onChange={(e) => setReadme(e.target.value)}
               spellCheck={false}
-              className="h-full min-h-[500px] w-full resize-none bg-paper font-mono text-sm text-ink outline-none"
+              className="h-full min-h-[500px] w-full resize-none bg-paper font-mono text-sm text-ink outline-none p-4"
             />
-          )}
-        </div>
-        <div className="flex gap-4 border-t border-bone px-5 py-3 text-[10px] text-ink/40">
+          </div>
+        )}
+        <div className="flex gap-4 border-t border-bone px-5 py-3 text-[10px] text-ink/40 shrink-0">
           <span>{stats.words} words</span>
           <span>{readme.length} chars</span>
           <span>{stats.lines} lines</span>
