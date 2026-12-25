@@ -46,7 +46,12 @@ export function KoboyoIllustration({ icon, alt, className, fallback }: KoboyoIll
   const [failed, setFailed] = useState(false);
 
   return (
-    <span className={cn("koboyo-illustration h-16 w-16", className)}>
+    <span
+      className={cn(
+        "koboyo-illustration inline-flex items-center justify-center h-16 w-16",
+        className,
+      )}
+    >
       {failed ? (
         fallback
       ) : (
@@ -57,6 +62,7 @@ export function KoboyoIllustration({ icon, alt, className, fallback }: KoboyoIll
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
+          className="max-w-full max-h-full object-contain block"
         />
       )}
     </span>
