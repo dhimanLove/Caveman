@@ -16,7 +16,7 @@ const features = [
     tag: "Core",
   },
   {
-    icon: <KoboyoIcon name="books" />,
+    icon: <KoboyoIcon name="face-scan" />,
     art: "personApi" as const,
     artAlt: "hand-drawn person configuring an API",
     title: "Stack auto-detection",
