@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { User } from "firebase/auth";
 import { motion } from "framer-motion";
 import {
@@ -28,6 +28,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/shared/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import { MacWindowDots } from "@/shared/components/ui/MacWindowDots";
 import { CavemanMark } from "@/shared/components/layout/Logo";
 import { ThemeToggle } from "@/shared/components/layout/ThemeToggle";
 import { KoboyoIllustration } from "@/shared/components/illustrations/KoboyoIllustration";
@@ -246,8 +247,6 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const [copied, setCopied] = useState(false);
   const [step, setStep] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const startTimeRef = useRef<number>(0);
-  const [elapsedMs, setElapsedMs] = useState(0);
   const { isPending, data, error, cooldownExpiry, localRemaining, generate } = useGenerate();
 
   // Keyed on the result object, so regenerating always discards old edits.
@@ -255,20 +254,12 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
     if (data?.readme) setReadme(data.readme);
   }, [data]);
 
-  // Time-based generation progress (honest: reflects actual elapsed time, not
-  // fake rotating messages). 120s is the expected upper bound for most repos.
   useEffect(() => {
     setStep(0);
-    setElapsedMs(0);
     if (!isPending) return;
-    startTimeRef.current = Date.now();
-    const id = window.setInterval(() => setElapsedMs(Date.now() - startTimeRef.current), 1000);
+    const id = window.setInterval(() => setStep((i) => Math.min(i + 1, LOADING.length - 1)), 2500);
     return () => window.clearInterval(id);
   }, [isPending]);
-
-  const progressPct = isPending ? Math.min(95, Math.floor((elapsedMs / 120_000) * 100)) : 0;
-  const currentSection = isPending ? Math.min(12, Math.max(1, Math.floor((progressPct / 100) * 12))) : 0;
-  const sectionEnd = isPending ? Math.min(12, currentSection + 2) : 0;
 
   useEffect(() => {
     if (!copied) return;
@@ -341,9 +332,8 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   );
 
   const sidebar = (
-    <div className="flex flex-col h-full">
-      {/* 1. Source */}
-      <div className="space-y-3 p-4">
+    <div className="flex flex-col">
+      <div className="space-y-4 border-b border-bone p-4">
         <Field label="Source">
           <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
             <TabsList className="grid h-9 w-full grid-cols-2 bg-cream">
@@ -359,7 +349,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             <div className="relative">
               <LinkIcon
                 size={12}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-fog"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/40"
               />
               <Input
                 value={url}
@@ -389,17 +379,9 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           )}
           <p className="generate-helper-text text-[10px]">Only public GitHub repositories work.</p>
         </Field>
-      </div>
-
-      {/* 2. Documentation Style */}
-      <div className="space-y-3 p-4 border-t border-bone">
-        <Field label="Documentation Style">
+        <Field label="Style">
           <OptionList options={STYLE_OPTIONS} value={style} onSelect={selectStyle} />
         </Field>
-      </div>
-
-      {/* 3. Sections */}
-      <div className="space-y-3 p-4 border-t border-bone">
         <Field label="Sections">
           <SectionPicker
             selected={sections}
@@ -409,17 +391,9 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             }}
           />
         </Field>
-      </div>
-
-      {/* 4. Tone */}
-      <div className="space-y-3 p-4 border-t border-bone">
         <Field label="Tone">
           <OptionList options={TONE_OPTIONS} value={tone} onSelect={setTone} />
         </Field>
-      </div>
-
-      {/* 5. Generate README */}
-      <div className="space-y-3 p-4 border-t border-bone">
         <Button
           onClick={submit}
           disabled={disabled}
@@ -427,12 +401,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
         >
           {isPending ? (
             <span className="flex items-center gap-2">
-              <Pickaxe size={13} />
-              {progressPct < 30 ? "Fetching repository file tree…" :
-               progressPct < 50 ? "Reading source files…" :
-               progressPct < 70 ? "Detecting tech stack…" :
-               `Writing sections ${currentSection}–${sectionEnd} of 12…`}
-              <span className="text-[10px] text-ink/40 ml-1">({progressPct}%)</span>
+              <Pickaxe size={13} /> {LOADING[step]}
             </span>
           ) : (
             <span className="flex items-center gap-2">
@@ -440,14 +409,6 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             </span>
           )}
         </Button>
-        {isPending && elapsedMs > 0 && (
-          <p className="mt-2 text-[10px] text-fog">
-            Generation time: {(elapsedMs / 1000).toFixed(0)}s
-          </p>
-        )}
-        <p className="mt-2 text-[10px] text-fog">
-          Remaining quota: {data?.remaining ?? localRemaining}/8
-        </p>
         {error && (
           <div
             role="alert"
@@ -457,13 +418,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           </div>
         )}
       </div>
-
-      {/* 6. Auto-detected Stack (collapsible section) */}
-      {data?.discovery && (
-        <div className="space-y-3 p-4 border-t border-bone">
-          <AutoDetectionPanel discovery={data.discovery} />
-        </div>
-      )}
+      {data?.discovery && <AutoDetectionPanel discovery={data.discovery} />}
     </div>
   );
 
@@ -478,13 +433,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           fallback={<CavemanMark className="h-24 w-24" iconClassName="h-16 w-16" />}
         />
         <h3 className="text-base font-medium text-ink">Building your README</h3>
-        <p className="mt-2 text-xs text-ink/50">
-          {progressPct < 30 ? "Fetching repository file tree…" :
-           progressPct < 50 ? "Reading source files…" :
-           progressPct < 70 ? "Detecting tech stack…" :
-           `Writing sections ${currentSection}–${sectionEnd} of 12…`}
-          <span className="text-[10px] text-ink/40 ml-1">({progressPct}%)</span>
-        </p>
+        <p className="mt-2 text-xs text-ink/50">{LOADING[step]}</p>
       </div>
     );
   } else if (!data?.readme) {
@@ -497,14 +446,13 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
     );
   } else {
     main = (
-      <div className="flex min-h-0 flex-1 overflow-hidden bg-paper">
-        {/* Unified workspace toolbar */}
-        <div className="flex items-center justify-between border-b border-bone px-5 py-3 shrink-0 bg-paper">
-          <div className="flex items-center gap-2 text-xs font-medium text-ink">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-bone px-5 py-3">
+          <span className="flex items-center gap-2 text-xs font-medium text-ink">
             <FileCode size={14} /> README.md
             {stats.truncated && <span className="text-err">Output may be truncated</span>}
-          </div>
-          <div className="flex items-center gap-2">
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
             <Tabs value={view} onValueChange={(v) => setView(v as View)}>
               <TabsList className="h-8 bg-cream">
                 {VIEWS.map(({ value, label, Icon }) => (
@@ -518,59 +466,48 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
                 ))}
               </TabsList>
             </Tabs>
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={copy}
-                variant="outline"
-                size="sm"
-                className="h-7 gap-1 px-3 text-[10px]"
-              >
-                {copied ? <Check size={10} /> : <Copy size={10} />} {copied ? "Copied" : "Copy"}
-              </Button>
-              <Button
-                onClick={download}
-                variant="outline"
-                size="sm"
-                className="h-7 gap-1 px-3 text-[10px]"
-              >
-                <Download size={10} /> Download
-              </Button>
-            </div>
+            <Button
+              onClick={copy}
+              variant="outline"
+              size="sm"
+              className="h-7 gap-1 px-3 text-[10px]"
+            >
+              {copied ? <Check size={10} /> : <Copy size={10} />} {copied ? "Copied" : "Copy"}
+            </Button>
+            <Button
+              onClick={download}
+              variant="outline"
+              size="sm"
+              className="h-7 gap-1 px-3 text-[10px]"
+            >
+              <Download size={10} /> Download
+            </Button>
           </div>
         </div>
-
-        {/* Two equally distributed panels (Editor + Live Preview) */}
-        <div className="grid grid-cols-2 min-w-0 min-h-0 overflow-hidden">
-          {/* Editor panel */}
-          <div className="min-w-0 flex flex-col overflow-hidden border-r border-bone">
-            <div className="px-6 py-3 border-b border-bone bg-cream shrink-0">
-              <p className="text-[10px] text-fog uppercase tracking-[0.15em] font-medium">
-                Edit Markdown
-              </p>
+        <div className="readme-scroll min-h-0 flex-1 overflow-y-auto px-5 py-6" data-lenis-prevent>
+          {view === "preview" ? (
+            <div className="overflow-hidden rounded-lg border border-bone">
+              <div className="flex items-center gap-1.5 border-b border-bone bg-cream px-4 py-2.5">
+                <MacWindowDots />
+              </div>
+              <div className="mx-auto max-w-[1012px] p-6 lg:p-8">
+                <MarkdownPreview text={readme} sourceUrl={sourceUrl} />
+              </div>
             </div>
+          ) : view === "raw" ? (
+            <pre className="select-text whitespace-pre-wrap font-mono text-sm text-ink">
+              {readme}
+            </pre>
+          ) : (
             <textarea
               value={readme}
               onChange={(e) => setReadme(e.target.value)}
               spellCheck={false}
-              className="flex-1 w-full resize-none bg-paper font-mono text-[14px] text-ink outline-none p-6 overflow-y-auto leading-[1.65]"
+              className="h-full min-h-[500px] w-full resize-none bg-paper font-mono text-sm text-ink outline-none"
             />
-          </div>
-
-          {/* Preview panel */}
-          <div className="min-w-0 flex flex-col overflow-hidden">
-            <div className="px-6 py-3 border-b border-bone bg-cream shrink-0">
-              <p className="text-[10px] text-fog uppercase tracking-[0.15em] font-medium">
-                Live Preview
-              </p>
-            </div>
-            <div className="flex-1 overflow-y-auto p-8 lg:p-10 bg-paper">
-              <MarkdownPreview text={readme} sourceUrl={sourceUrl} />
-            </div>
-          </div>
+          )}
         </div>
-
-        {/* Secondary info row */}
-        <div className="flex gap-4 border-t border-bone px-5 py-3 text-[10px] text-fog shrink-0 bg-paper">
+        <div className="flex gap-4 border-t border-bone px-5 py-3 text-[10px] text-ink/40">
           <span>{stats.words} words</span>
           <span>{readme.length} chars</span>
           <span>{stats.lines} lines</span>
@@ -628,12 +565,15 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side="left"
-          className="flex w-[260px] max-w-[85vw] flex-col gap-0 bg-paper p-0 lg:hidden"
+          className="flex w-[300px] max-w-[85vw] flex-col gap-0 bg-paper p-0 lg:hidden"
         >
           <SheetHeader className="border-b border-bone px-4 py-3 text-left">
             <SheetTitle className="text-[10px] uppercase tracking-[0.286em]">Options</SheetTitle>
           </SheetHeader>
-          <div className="generate-sidebar-scroll min-h-0 flex-1 overflow-y-auto">
+          <div
+            className="generate-sidebar-scroll min-h-0 flex-1 overflow-y-auto"
+            data-lenis-prevent
+          >
             {sidebar}
           </div>
         </SheetContent>
@@ -649,9 +589,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           animate={{ opacity: 1 }}
           className="flex min-h-0 flex-1"
         >
-          <aside
-            className="generate-sidebar-scroll hidden w-[260px] shrink-0 overflow-y-auto border-r border-bone lg:block"
-          >
+          <aside className="generate-sidebar-scroll hidden w-[280px] shrink-0 overflow-y-auto border-r border-bone lg:block">
             {sidebar}
           </aside>
           <main className="flex min-h-0 min-w-0 flex-1 flex-col">{main}</main>
