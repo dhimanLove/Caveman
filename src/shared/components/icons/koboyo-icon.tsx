@@ -1,44 +1,44 @@
 import { cn } from "@/shared/lib/utils";
 
 /**
- * Maps Caveman UI icon names to Koboyo illustration SVG filenames.
- * All icons use hand-drawn face / person illustrations so the UI stays
- * visually consistent across every device.
+ * Maps Caveman UI icon names to exact Koboyo illustration filenames.
+ * Exact koboyo.com/icons URLs jo user ne diye hain, wohi use kiye hain.
+ * Face wale SVG icons barabar rakhe hain.
  */
 const KOBOYO_ICON_MAP: Record<string, string> = {
-  // Navigation / actions
-  "arrow-right": "person-deploying-release",
+  // Navigation / actions — exact koboyo URLs
+  "arrow-right": "arrow-right-3",      // https://koboyo.com/icons/arrow-right-3
   "chevron-down": "course-coding",
-  "link": "person-integration",
-  "log-out": "person-deploying-release",
+  "link": "link",                      // https://koboyo.com/icons/link
+  "log-out": "log-out",                // https://koboyo.com/icons/log-out
 
-  // Status / feedback
-  "check": "face-behind-book",
-  "warning": "nervous-face",
-  "magnifying-glass": "person-demoing-api",
+  // Status / feedback — exact koboyo URLs
+  "check": "tick",                     // https://koboyo.com/icons/tick
+  "warning": "warning",                // https://koboyo.com/icons/warning
+  "magnifying-glass": "eye",
 
-  // File / code
-  "file-code": "person-documenting-api",
-  "code": "person-documenting-api",
-  "download": "folder-down",
+  // File / code — exact koboyo URL
+  "file-code": "inkbrush-code",        // https://koboyo.com/icons/inkbrush-code
+  "code": "inkbrush-code",             // https://koboyo.com/icons/inkbrush-code
+  "download": "download",              // https://koboyo.com/icons/download
   "copy": "full-tray",
 
-  // View / edit
-  "eye": "person-demoing-api",
-  "pencil": "person-designing-schema",
-  "pickaxe": "course-coding",
+  // View / edit — exact koboyo URLs
+  "eye": "eye",                        // https://koboyo.com/icons/eye
+  "pencil": "cartoon-pencil",          // https://koboyo.com/icons/cartoon-pencil
+  "pickaxe": "loading-spinner-own",    // https://koboyo.com/icons/loading-spinner-own
 
-  // Dashboard / system
-  "monitor": "person-building-dashboard",
-  "database": "person-server",
-  "books": "face-behind-book",
+  // Dashboard / system — exact koboyo URLs
+  "monitor": "adjusting-monitor",      // https://koboyo.com/icons/adjusting-monitor
+  "database": "database",              // https://koboyo.com/icons/database
+  "books": "librarian-books",          // https://koboyo.com/icons/librarian-books
   "box": "full-tray",
-  "architect": "person-designing-schema",
+  "architect": "cartoon-pencil",
 
   // HowItWorks custom icons
-  "cloud-upload": "person-demoing-api",
-  "group-link": "person-integration",
-  "face-scan": "person-demoing-api",
+  "cloud-upload": "eye",
+  "group-link": "link",
+  "face-scan": "face-scan-frame-drawn", // https://koboyo.com/icons/face-scan-frame-drawn
 } as const;
 
 interface KoboyoIconProps {
